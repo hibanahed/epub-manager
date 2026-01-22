@@ -1,12 +1,12 @@
 import { useState } from "react";
 import api from "../services/api";
 
-function AddBook() {
+function AddBook({ onBookAdded }) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
-  const [epubFile, setEpubFile] = useState(null);
+  const [bookFile, setBookFile] = useState(null);
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e) => {
@@ -17,8 +17,8 @@ function AddBook() {
   formData.append("author", author);
   formData.append("category", category);
   formData.append("description", description);
-  if (epubFile) {
-    formData.append("epub", epubFile);
+  if (bookFile) {
+    formData.append("file", bookFile);
   }
 
   try {
@@ -27,7 +27,8 @@ function AddBook() {
         "Content-Type": "multipart/form-data",
       },
     });
-    alert("Book added ✅");
+    onBookAdded();
+    // alert("Book added ✅");
   } catch (err) {
     console.error(err.response.data);
     alert("Error adding book ❌");
@@ -74,8 +75,8 @@ function AddBook() {
 
         <input
           type="file"
-          accept=".epub"
-          onChange={(e) => setEpubFile(e.target.files[0])}
+          accept=".epub,.pdf"
+          onChange={(e) => setBookFile(e.target.files[0])}
           required
         />
 

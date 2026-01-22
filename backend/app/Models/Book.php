@@ -14,6 +14,6 @@ class Book extends Model
         'author',
         'category',
         'description',
-        'epub_path',
+        'file_path',
     ];
 }

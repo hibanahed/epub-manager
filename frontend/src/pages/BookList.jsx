@@ -2,25 +2,90 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import axios from "axios";
 
-function BookList() {
-  const [books, setBooks] = useState([]);
+function BookList({ books, setBooks }) {
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({
+    title: "",
+    author: "",
+    category: "",
+    description: "",
+    file: null,
+  });
 
-  useEffect(() => {
-    api.get("/books").then((res) => setBooks(res.data));
-  }, []);
+  const deleteBook = async (id) => {
+    try {
+      await axios.delete(`http://127.0.0.1:8000/api/books/${id}`);
+      alert("Book deleted");
+      setBooks(prevBooks => prevBooks.filter(book => book.id !== id));
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-const deleteBook = async (id) => {
-  try {
-    await axios.delete(`http://127.0.0.1:8000/api/books/${id}`);
-    alert("Book deleted");
+  const downloadFile = (bookId) => {
+    window.location.href = `http://127.0.0.1:8000/api/books/${bookId}/download`;
+  };
 
-    // refresh list
-    fetchBooks();
-  } catch (error) {
-    console.error(error);
-    alert("Failed to delete book");
-  }
-};
+  const startEdit = (book) => {
+    setEditingId(book.id);
+    setEditForm({
+      title: book.title,
+      author: book.author,
+      category: book.category,
+      description: book.description || "",
+      file: null,
+      currentFileName: book.file_name, // Add this to store current file
+      currentFilePath: book.file_path,
+    });
+  };
+
+const cancelEdit = () => {
+    setEditingId(null);
+    setEditForm({ title: "", author: "", category: "", description: "", file: null, currentFileName: "", currentFilePath: "" });
+  };
+
+  const saveEdit = async (id) => {
+    try {
+      const formData = new FormData();
+      formData.append("title", editForm.title);
+      formData.append("author", editForm.author);
+      formData.append("category", editForm.category);
+      formData.append("description", editForm.description);
+      
+      if (editForm.file) {
+        formData.append("file", editForm.file);
+      }
+
+      const response = await axios.post(
+        `http://127.0.0.1:8000/api/books/${id}/update`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      
+      setBooks(prevBooks =>
+        prevBooks.map(book => (book.id === id ? response.data : book))
+      );
+      setEditingId(null);
+      alert("Book updated successfully");
+    } catch (error) {
+      console.error(error);
+      alert("Error updating book");
+    }
+  };
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setEditForm(prev => ({ ...prev, file }));
+  };
 
   return (
     <div className="container">
@@ -30,27 +95,126 @@ const deleteBook = async (id) => {
 
       <ul className="book-list">
         {books.map((book) => (
-          <div key={book.id} style={{ border: "3px solid #91d29c", marginBottom: "10px", padding: "10px", borderRadius: "5px" }}>
-            <strong>{book.title}</strong> — {book.author}
-            {/* <br /> */}
-            <div className="book-actions">
-              <button
-                onClick={() => window.open(`http://127.0.0.1:8000/storage/${book.epub_path}`, "_blank")}
-                className="book-btn primary"
-              >
-              Download
-            </button>
+          <div
+            key={book.id}
+            style={{
+              border: "3px solid #91d29c",
+              marginBottom: "10px",
+              padding: "10px",
+              borderRadius: "5px",
+            }}
+          >
+            {editingId === book.id ? (
+              <div className="edit-form">
+                <input
+                  type="text"
+                  name="title"
+                  value={editForm.title}
+                  onChange={handleEditChange}
+                  placeholder="Title"
+                  style={{ display: "block", marginBottom: "8px", width: "100%", padding: "5px" }}
+                />
+                <input
+                  type="text"
+                  name="author"
+                  value={editForm.author}
+                  onChange={handleEditChange}
+                  placeholder="Author"
+                  style={{ display: "block", marginBottom: "8px", width: "100%", padding: "5px" }}
+                />
+                <input
+                  type="text"
+                  name="category"
+                  value={editForm.category}
+                  onChange={handleEditChange}
+                  placeholder="Category"
+                  style={{ display: "block", marginBottom: "8px", width: "100%", padding: "5px" }}
+                />
+                <textarea
+                  name="description"
+                  value={editForm.description}
+                  onChange={handleEditChange}
+                  placeholder="Description"
+                  style={{ display: "block", marginBottom: "8px", width: "100%", padding: "5px" }}
+                />
+  <p style={{ fontSize: "0.85em", color: "#666", marginBottom: "4px" }}>
+    Current file: <strong>{editForm.currentFileName}</strong>
+  </p>
+  <label 
+    htmlFor="file-input"
+    style={{
+      fontSize: "0.85em",
+      color: "#999",
+      display: "block",
+      marginBottom: "8px"
+    }}
+  >
+    Replace with new file (optional):
+  </label>
+  <button
+  onClick={() => document.getElementById('file-input').click()}
+  className="book-btn primary"
+  style={{ marginRight: "5px"}}
+>
+  Choose File
+</button>
+  <input
+    id="file-input"
+    type="file"
+    name="file"
+    onChange={handleFileChange}
+    accept=".epub,.pdf"
+    style={{ display: "none" }}
+  />
+  {editForm.file && (
+    <p style={{ fontSize: "0.85em", color: "#4CAF50", marginBottom: "8px", marginTop: "8px" }}>
+      ✓ New file selected: {editForm.file.name}
+    </p>
+  )}
+                <button
+                  onClick={() => saveEdit(book.id)}
+                  className="book-btn primary"
+                  style={{ marginRight: "5px" }}
+                >
+                  Save
+                </button>
+                <button onClick={cancelEdit} className="book-btn danger">
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <>
+                <strong>{book.title}</strong> — {book.author}
+                {book.description && (
+                  <p style={{ margin: "5px 0", fontSize: "0.9em" }}>
+                    {book.description}
+                  </p>
+                )}
+                <div className="book-actions">
+                  <button
+                    onClick={() => downloadFile(book.id)}
+                    className="book-btn primary"
+                  >
+                    Download
+                  </button>
 
-            <button
-              onClick={() => deleteBook(book.id)}
-              className="book-btn danger"
-            >
-              Delete
-            </button>
-          </div>
+                  <button
+                    onClick={() => startEdit(book)}
+                    className="book-btn primary"
+                    style={{ backgroundColor: "#4CAF50" }}
+                  >
+                    Edit
+                  </button>
 
-
-
+                  <button
+                    onClick={() => deleteBook(book.id)}
+                    className="book-btn danger"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </ul>
