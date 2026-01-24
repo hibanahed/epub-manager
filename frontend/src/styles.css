@@ -205,7 +205,13 @@ body {
   border-color: var(--danger-color);
   color: var(--danger-color);
 }
-
+.book-btn.success {
+  border-color: var(--success-color);
+  color: var(--success-color);
+}
+.book-btn.success:hover {
+  background-color: rgba(40, 167, 69, 0.1);
+}
 .book-btn.danger:hover {
   background-color: rgba(239, 68, 68, 0.1);
 }

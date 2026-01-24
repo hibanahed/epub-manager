@@ -4,6 +4,8 @@ import axios from "axios";
 
 function BookList({ books, setBooks, loading }) {
   const [editingId, setEditingId] = useState(null);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
   const [editForm, setEditForm] = useState({
     title: "",
     author: "",
@@ -15,10 +17,15 @@ function BookList({ books, setBooks, loading }) {
   const deleteBook = async (id) => {
     try {
       await axios.delete(`http://127.0.0.1:8000/api/books/${id}`);
-      alert("Book deleted");
+      setMessage("✅ Book deleted successfully");
+      setMessageType("success");
       setBooks(prevBooks => prevBooks.filter(book => book.id !== id));
+      setTimeout(() => setMessage(""), 3000);
     } catch (error) {
       console.error(error);
+      setMessage("❌ Error deleting book. Please try again.");
+      setMessageType("error");
+      setTimeout(() => setMessage(""), 3000);
     }
   };
 
@@ -70,10 +77,14 @@ const cancelEdit = () => {
         prevBooks.map(book => (book.id === id ? response.data : book))
       );
       setEditingId(null);
-      alert("Book updated successfully");
+      setMessage("✅ Book updated successfully");
+      setMessageType("success");
+      setTimeout(() => setMessage(""), 3000);
     } catch (error) {
       console.error(error);
-      alert("Error updating book");
+      setMessage("❌ Error updating book. Please try again.");
+      setMessageType("error");
+      setTimeout(() => setMessage(""), 3000);
     }
   };
 
@@ -90,6 +101,8 @@ const cancelEdit = () => {
   return (
     <div className="card books-card">
       <h2>📖 Your Books Collection</h2>
+
+      {message && <p className={`message ${messageType}`}>{message}</p>}
 
       {loading && <p className="loading-text">⏳ Loading books...</p>}
 
@@ -200,8 +213,7 @@ const cancelEdit = () => {
 
                   <button
                     onClick={() => startEdit(book)}
-                    className="book-btn primary"
-                    style={{ backgroundColor: "#4CAF50" }}
+                    className="book-btn success"
                   >
                     Edit
                   </button>
