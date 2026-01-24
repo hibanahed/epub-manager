@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 function AddBook({ onBookAdded }) {
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [category, setCategory] = useState("");
@@ -38,7 +40,9 @@ function AddBook({ onBookAdded }) {
       setMessageType("success");
       resetForm();
       onBookAdded();
-      setTimeout(() => setMessage(""), 3000);
+      setTimeout(() => {
+        navigate("/");
+      }, 2000);
     } catch (err) {
       console.error("Error adding book:", err);
       setMessage("❌ Error adding book. Please try again.");
@@ -57,80 +61,100 @@ function AddBook({ onBookAdded }) {
   };
 
   return (
-    <div className="card add-book-card">
-      <h2>➕ Add New Book</h2>
-
-      {message && <p className={`message ${messageType}`}>{message}</p>}
-
-      <form onSubmit={handleSubmit} encType="multipart/form-data" className="add-book-form">
-        <div className="form-group">
-          <label htmlFor="title">Title *</label>
-          <input
-            id="title"
-            type="text"
-            placeholder="Enter book title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            className="form-input"
-          />
+    <div className="add-book-container">
+      <div className="card add-book-card">
+        <div className="form-header">
+          <h2>➕ Add New Book</h2>
+          <button 
+            onClick={() => navigate("/")}
+            className="back-button"
+            title="Go back to books list"
+          >
+            ← Back
+          </button>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="author">Author *</label>
-          <input
-            id="author"
-            type="text"
-            placeholder="Enter author name"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            required
-            className="form-input"
-          />
-        </div>
+        {message && <p className={`message ${messageType}`}>{message}</p>}
 
-        <div className="form-group">
-          <label htmlFor="category">Category *</label>
-          <input
-            id="category"
-            type="text"
-            placeholder="e.g., Fiction, Science, History"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
-            className="form-input"
-          />
-        </div>
+        <form onSubmit={handleSubmit} encType="multipart/form-data" className="add-book-form">
+          <div className="form-group">
+            <label htmlFor="title">Title *</label>
+            <input
+              id="title"
+              type="text"
+              placeholder="Enter book title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              className="form-input"
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="description">Description</label>
-          <textarea
-            id="description"
-            placeholder="Enter book description (optional)"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="form-input"
-            rows="3"
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="author">Author *</label>
+            <input
+              id="author"
+              type="text"
+              placeholder="Enter author name"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              required
+              className="form-input"
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="file">Upload File (EPUB/PDF) *</label>
-          <input
-            id="file"
-            type="file"
-            accept=".epub,.pdf"
-            onChange={(e) => setBookFile(e.target.files[0])}
-            required
-            className="form-input file-input"
-          />
-          {bookFile && <p className="file-selected">📄 {bookFile.name}</p>}
-        </div>
+          <div className="form-group">
+            <label htmlFor="category">Category *</label>
+            <input
+              id="category"
+              type="text"
+              placeholder="e.g., Fiction, Science, History"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+              className="form-input"
+            />
+          </div>
 
-        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
-          {loading ? "Adding..." : "✨ Add Book"}
-        </button>
-      </form>
+          <div className="form-group">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              placeholder="Enter book description (optional)"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="form-input"
+              rows="3"
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="file">Upload File (EPUB/PDF) *</label>
+            <input
+              id="file"
+              type="file"
+              accept=".epub,.pdf"
+              onChange={(e) => setBookFile(e.target.files[0])}
+              required
+              className="form-input file-input"
+            />
+            {bookFile && <p className="file-selected">📄 {bookFile.name}</p>}
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+              {loading ? "Adding..." : "✨ Add Book"}
+            </button>
+            <button 
+              type="button" 
+              onClick={() => navigate("/")}
+              className="btn btn-secondary btn-lg"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

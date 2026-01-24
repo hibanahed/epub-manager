@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import api from "./services/api"; 
 import AddBook from "./pages/AddBook";
 import BookList from "./pages/BookList";
+import Navigation from "./components/Navigation";
 import "./styles.css";
 
 function App() {
@@ -28,22 +30,31 @@ function App() {
   }, []);
 
   return (
-    <div className="app-container">
-      <header className="app-header">
-        <h1>📚 EPUB Book Management</h1>
-        <p className="subtitle">Manage your digital library</p>
-      </header>
+    <Router>
+      <div className="app-container">
+        <header className="app-header">
+          <h1>📚 EPUB Book Management</h1>
+          <p className="subtitle">Manage your digital library</p>
+        </header>
 
-      <main className="app-main">
-        {error && <div className="error-banner">{error}</div>}
+        <Navigation />
 
-        {/* ADD BOOK FORM */}
-        <AddBook onBookAdded={fetchBooks} />
+        <main className="app-main">
+          {error && <div className="error-banner">{error}</div>}
 
-        {/* BOOK LIST */}
-        <BookList books={books} setBooks={setBooks} loading={loading} />
-      </main>
-    </div>
+          <Routes>
+            <Route 
+              path="/" 
+              element={<BookList books={books} setBooks={setBooks} loading={loading} />} 
+            />
+            <Route 
+              path="/add" 
+              element={<AddBook onBookAdded={fetchBooks} />} 
+            />
+          </Routes>
+        </main>
+      </div>
+    </Router>
   );
 }
 

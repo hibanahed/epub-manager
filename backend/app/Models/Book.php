@@ -15,5 +15,6 @@ class Book extends Model
         'category',
         'description',
         'file_path',
+        'file_name',
     ];
 }
