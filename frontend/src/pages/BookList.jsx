@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import axios from "axios";
 
-function BookList({ books, setBooks }) {
+function BookList({ books, setBooks, loading }) {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({
     title: "",
@@ -88,22 +88,16 @@ const cancelEdit = () => {
   };
 
   return (
-    <div className="container">
-      <h2>Books</h2>
+    <div className="card books-card">
+      <h2>📖 Your Books Collection</h2>
 
-      {books.length === 0 && <p>No books found</p>}
+      {loading && <p className="loading-text">⏳ Loading books...</p>}
+
+      {!loading && books.length === 0 && <p className="empty-state">📚 No books yet. Add your first book above!</p>}
 
       <ul className="book-list">
         {books.map((book) => (
-          <div
-            key={book.id}
-            style={{
-              border: "3px solid #91d29c",
-              marginBottom: "10px",
-              padding: "10px",
-              borderRadius: "5px",
-            }}
-          >
+          <div key={book.id} className="book-item">
             {editingId === book.id ? (
               <div className="edit-form">
                 <input
@@ -184,11 +178,17 @@ const cancelEdit = () => {
               </div>
             ) : (
               <>
-                <strong>{book.title}</strong> — {book.author}
+                <div className="book-header">
+                  <div>
+                    <h3 className="book-title">{book.title}</h3>
+                    <p className="book-meta">by <strong>{book.author}</strong> • {book.category}</p>
+                  </div>
+                </div>
                 {book.description && (
-                  <p style={{ margin: "5px 0", fontSize: "0.9em" }}>
-                    {book.description}
-                  </p>
+                  <p className="book-description">{book.description}</p>
+                )}
+                {book.file_name && (
+                  <p className="book-file">📄 File: {book.file_name}</p>
                 )}
                 <div className="book-actions">
                   <button

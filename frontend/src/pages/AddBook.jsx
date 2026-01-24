@@ -8,79 +8,128 @@ function AddBook({ onBookAdded }) {
   const [description, setDescription] = useState("");
   const [bookFile, setBookFile] = useState(null);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const formData = new FormData();
-  formData.append("title", title);
-  formData.append("author", author);
-  formData.append("category", category);
-  formData.append("description", description);
-  if (bookFile) {
+    if (!title || !author || !category || !bookFile) {
+      setMessage("Please fill in all required fields and select a file");
+      setMessageType("error");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("author", author);
+    formData.append("category", category);
+    formData.append("description", description);
     formData.append("file", bookFile);
-  }
 
-  try {
-    await api.post("http://127.0.0.1:8000/api/books", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    onBookAdded();
-    // alert("Book added ✅");
-  } catch (err) {
-    console.error(err.response.data);
-    alert("Error adding book ❌");
-  }
-};
+    try {
+      setLoading(true);
+      await api.post("/books", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      setMessage("✅ Book added successfully!");
+      setMessageType("success");
+      resetForm();
+      onBookAdded();
+      setTimeout(() => setMessage(""), 3000);
+    } catch (err) {
+      console.error("Error adding book:", err);
+      setMessage("❌ Error adding book. Please try again.");
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const resetForm = () => {
+    setTitle("");
+    setAuthor("");
+    setCategory("");
+    setDescription("");
+    setBookFile(null);
+  };
 
   return (
-    <div className="container">
-      <h2>Add EPUB Book</h2>
+    <div className="card add-book-card">
+      <h2>➕ Add New Book</h2>
 
-      {message && <p className="message">{message}</p>}
+      {message && <p className={`message ${messageType}`}>{message}</p>}
 
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
-        <input
-          type="text"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
+      <form onSubmit={handleSubmit} encType="multipart/form-data" className="add-book-form">
+        <div className="form-group">
+          <label htmlFor="title">Title *</label>
+          <input
+            id="title"
+            type="text"
+            placeholder="Enter book title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            className="form-input"
+          />
+        </div>
 
-        <input
-          type="text"
-          placeholder="Author"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="author">Author *</label>
+          <input
+            id="author"
+            type="text"
+            placeholder="Enter author name"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            required
+            className="form-input"
+          />
+        </div>
 
-        <input
-          type="text"
-          placeholder="Category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="category">Category *</label>
+          <input
+            id="category"
+            type="text"
+            placeholder="e.g., Fiction, Science, History"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            required
+            className="form-input"
+          />
+        </div>
 
-        <textarea
-          placeholder="Description (optional)"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
+        <div className="form-group">
+          <label htmlFor="description">Description</label>
+          <textarea
+            id="description"
+            placeholder="Enter book description (optional)"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="form-input"
+            rows="3"
+          />
+        </div>
 
-        <input
-          type="file"
-          accept=".epub,.pdf"
-          onChange={(e) => setBookFile(e.target.files[0])}
-          required
-        />
+        <div className="form-group">
+          <label htmlFor="file">Upload File (EPUB/PDF) *</label>
+          <input
+            id="file"
+            type="file"
+            accept=".epub,.pdf"
+            onChange={(e) => setBookFile(e.target.files[0])}
+            required
+            className="form-input file-input"
+          />
+          {bookFile && <p className="file-selected">📄 {bookFile.name}</p>}
+        </div>
 
-        <button type="submit">Add Book</button>
+        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+          {loading ? "Adding..." : "✨ Add Book"}
+        </button>
       </form>
     </div>
   );
